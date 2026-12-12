@@ -42,7 +42,9 @@ def solve():
         edges = [(w << 32) | (u << 16) | v for u, v, w in zip(it, it, it) if u != v]
         if len(edges) > 8192:
             step = len(edges) // 64
-            if all(e >> 32 < 4096 for e in edges[::step][:64]):
+            # The stride slice already holds about 64 edges spread over
+            # the whole file, so no second slice copy is needed.
+            if all(e >> 32 < 4096 for e in edges[::step]):
                 mx = max(edges) >> 32
                 if mx < 4096:
                     buckets = [[] for _ in range(mx + 1)]
